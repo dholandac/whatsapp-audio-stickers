@@ -26,6 +26,7 @@
       shape: "شكل الملصق", fit: "كامل مع حواف شفافة", crop: "قص لملء المربع",
       cropToggle: "قص يدوي", cropSquare: "مربع 1:1", cropFree: "حر", cropReset: "توسيط",
       cropHint: "اسحب المربع لتحريكه أو اسحب الزوايا لتغيير الحجم.", cropActiveNote: "يُستخدم القص اليدوي من المعاينة أعلاه.",
+      zoom: "تكبير", zoomPreview: "معاينة مكبّرة", cropHintZoom: "اسحب الصورة لتحريك التركيز واستخدم شريط التكبير للتقريب.",
       quality: "الجودة", qualityHint: "تُختار تلقائياً. لاختيارها بنفسك اعرض الخيارات واختر مربعاً (الأرقام بالكيلوبايت).",
       showOptions: "اعرض الخيارات", staleGrid: "تغيّر شيء: سنختار الجودة تلقائياً.", recommended: "★ = المقترح",
       notAvailable: "غير متاح", overLimit: "أكبر من 1MB", lowerQuality: " بجودة أقل",
@@ -59,6 +60,7 @@
       shape: "Sticker shape", fit: "Whole, transparent edges", crop: "Crop to fill",
       cropToggle: "Crop area", cropSquare: "1:1 square", cropFree: "Free", cropReset: "Reset",
       cropHint: "Drag the box to move or the corners to resize.", cropActiveNote: "Using manual crop from the preview above.",
+      zoom: "Zoom", zoomPreview: "Zoomed view", cropHintZoom: "Drag the preview to pan and use the zoom slider to zoom in.",
       quality: "Quality", qualityHint: "Picked automatically. To choose it yourself, show the options and pick a cell (sizes in KB).",
       showOptions: "Show options", staleGrid: "Something changed: quality will be picked automatically.", recommended: "★ = recommended",
       notAvailable: "Not available", overLimit: "Over 1MB", lowerQuality: " at lower quality",
@@ -92,6 +94,7 @@
       shape: "Formato da figurinha", fit: "Inteiro, bordas transparentes", crop: "Cortar para preencher",
       cropToggle: "Recortar", cropSquare: "Quadrado 1:1", cropFree: "Livre", cropReset: "Centralizar",
       cropHint: "Arraste o quadrado para mover ou os cantos para redimensionar.", cropActiveNote: "Usando o recorte manual da prévia acima.",
+      zoom: "Zoom", zoomPreview: "Ver ampliado", cropHintZoom: "Arraste a prévia para mover o foco e use o zoom para aproximar.",
       quality: "Qualidade", qualityHint: "Escolhida automaticamente. Para escolher manualmente, exiba as opções e clique em uma célula (tamanho em KB).",
       showOptions: "Exibir opções", staleGrid: "Algo mudou: a qualidade será escolhida automaticamente.", recommended: "★ = recomendado",
       notAvailable: "Indisponível", overLimit: "Acima de 1 MB", lowerQuality: " com qualidade menor",
@@ -190,6 +193,7 @@
     file: [["path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8" }]],
     chevron: [["path", { d: "m15 18-6-6 6-6" }]],
     crop: [["path", { d: "M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" }]],
+    zoom: [["circle", { cx: 11, cy: 11, r: 7 }], ["path", { d: "m21 21-4.3-4.3M11 8v6M8 11h6" }]],
   };
   const SVGNS = "http://www.w3.org/2000/svg";
   function icon(name, size = 18) {
@@ -270,7 +274,13 @@
   .cropstage.imgbg { background: repeating-conic-gradient(#d0d0d0 0 25%, #f2f2f2 0 50%) 50% / 16px 16px; }
   .panel.dark .cropstage.imgbg { background: repeating-conic-gradient(#24323b 0 25%, #1b262d 0 50%) 50% / 16px 16px; }
   .cropframe { position: relative; line-height: 0; user-select: none; overflow: hidden; flex: none; }
-  .cropframe video, .cropframe img { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; background: transparent; object-fit: fill; max-height: none; pointer-events: none; }
+  .cropframe.zoomed { border-radius: 10px; box-shadow: inset 0 0 0 2px var(--accent); cursor: grab; touch-action: none;
+                      background: repeating-conic-gradient(#d0d0d0 0 25%, #f2f2f2 0 50%) 50% / 14px 14px; }
+  .panel.dark .cropframe.zoomed { background: repeating-conic-gradient(#24323b 0 25%, #1b262d 0 50%) 50% / 14px 14px; }
+  .cropframe.zoomed.dragging { cursor: grabbing; }
+  .cropclip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .cropclip video, .cropclip img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; background: transparent; object-fit: fill; max-height: none; pointer-events: none; }
+  .cropframe.zoomed::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: 10px; pointer-events: none; z-index: 3; }
   .cropoverlay { direction: ltr; position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; }
   .cropbox { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0,0,0,.58), inset 0 0 0 1px rgba(255,255,255,.55); cursor: move; touch-action: none; }
   .cropbox .cg { position: absolute; background: rgba(255,255,255,.28); pointer-events: none; }
@@ -300,6 +310,9 @@
   .cropbox .ch.e::after { width: 5px; height: 16px; right: 2px; top: 3px; }
   .croprow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
   .croprow .seg button { padding: 4px 9px; font-size: 12px; }
+  .zoomrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; padding: 6px 10px; background: var(--card); border-radius: 10px; font-size: 12.5px; color: var(--muted); }
+  .zoomrow input[type=range] { flex: 1; min-width: 100px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .zoomrow .zval { min-width: 36px; text-align: center; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; direction: ltr; }
   .crophint { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .track { direction: ltr; position: relative; height: 36px; margin: 14px 8px 4px; background: var(--line); border-radius: 8px; cursor: pointer; touch-action: none; user-select: none; }
   .track.audio { height: 48px; }
@@ -447,7 +460,8 @@
     // ============================================================ interactive crop overlay
     function makeCropper(mediaEl, { isImage = false } = {}) {
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const c = { enabled: false, lockSquare: true, natW: 0, natH: 0, x: 0, y: 0, w: 1, h: 1 };
+      const MAX_ZOOM = 5;
+      const c = { enabled: false, lockSquare: true, zoomedPreview: false, natW: 0, natH: 0, x: 0, y: 0, w: 1, h: 1 };
       const listeners = new Set();
       const emit = () => listeners.forEach((fn) => fn());
 
@@ -460,7 +474,8 @@
         h("div", { class: "cg h1" }), h("div", { class: "cg h2" }),
         ...handles);
       const cropOverlay = h("div", { class: "cropoverlay", style: "display:none" }, box);
-      const frame = h("div", { class: "cropframe" }, mediaEl, cropOverlay);
+      const clip = h("div", { class: "cropclip" }, mediaEl);
+      const frame = h("div", { class: "cropframe" }, clip, cropOverlay);
       const stage = h("div", { class: "cropstage" + (isImage ? " imgbg" : "") }, frame);
 
       const toggleBtn = btn("sec", "crop", L.cropToggle);
@@ -471,18 +486,87 @@
       const subCtrl = h("span", { style: "display:none;align-items:center;gap:6px;flex-wrap:wrap" },
         h("span", { class: "seg" }, sqBtn, freeBtn), resetBtn);
       const cropRow = h("div", { class: "croprow" }, toggleBtn, subCtrl, dimPill);
-      const hintEl = h("div", { class: "crophint", style: "display:none" }, L.cropHint);
-      const el = h("div", null, stage, cropRow, hintEl);
 
-      const sizeFrame = () => {
-        if (!c.natW || !c.natH) return;
-        const maxW = stage.clientWidth || 420;
-        const maxH = 240;
-        const s = Math.min(maxW / c.natW, maxH / c.natH);
-        frame.style.width = Math.max(1, Math.round(c.natW * s)) + "px";
-        frame.style.height = Math.max(1, Math.round(c.natH * s)) + "px";
+      const zoomRange = h("input", { type: "range", min: 1, max: MAX_ZOOM, step: 0.05, value: 1, "aria-label": L.zoom });
+      const zoomVal = h("span", { class: "zval", textContent: "1.0×" });
+      const zoomPrevBtn = btn("sec", "zoom", L.zoomPreview);
+      const zoomRow = h("div", { class: "zoomrow", style: "display:none" }, h("span", null, L.zoom), zoomRange, zoomVal, zoomPrevBtn);
+
+      const hintEl = h("div", { class: "crophint", style: "display:none" }, L.cropHint);
+      const el = h("div", null, stage, cropRow, zoomRow, hintEl);
+
+      // Compute max box dimensions (in source px) matching the current aspect ratio inside (natW, natH).
+      const aspectBounds = () => {
+        const sw = Math.max(1e-6, c.w * c.natW);
+        const sh = Math.max(1e-6, c.h * c.natH);
+        const asp = c.lockSquare ? 1 : sw / sh;
+        const maxW = Math.min(c.natW, c.natH * asp);
+        const maxH = maxW / asp;
+        return { sw, sh, asp, maxW, maxH };
       };
-      if (typeof ResizeObserver !== "undefined") new ResizeObserver(sizeFrame).observe(stage);
+      const currentZoom = () => {
+        if (!c.natW || !c.natH) return 1;
+        const { sw, maxW } = aspectBounds();
+        return clamp(maxW / sw, 1, MAX_ZOOM);
+      };
+      const applyZoom = (z) => {
+        if (!c.natW || !c.natH) return;
+        const nz = clamp(+z || 1, 1, MAX_ZOOM);
+        const { maxW, maxH } = aspectBounds();
+        const cx = (c.x + c.w / 2) * c.natW;
+        const cy = (c.y + c.h / 2) * c.natH;
+        const sw = clamp(maxW / nz, 1, c.natW);
+        const sh = clamp(maxH / nz, 1, c.natH);
+        const nx = clamp(cx - sw / 2, 0, c.natW - sw);
+        const ny = clamp(cy - sh / 2, 0, c.natH - sh);
+        c.x = nx / c.natW; c.y = ny / c.natH;
+        c.w = sw / c.natW; c.h = sh / c.natH;
+      };
+
+      const previewSide = () => Math.max(120, Math.min(240, stage.clientWidth || 240));
+
+      const applyMediaLayout = () => {
+        if (!c.natW || !c.natH) return;
+        const zoomed = c.enabled && c.zoomedPreview;
+        frame.classList.toggle("zoomed", zoomed);
+        if (zoomed) {
+          const S = previewSide();
+          frame.style.width = S + "px";
+          frame.style.height = S + "px";
+          const sw = Math.max(1e-6, c.w * c.natW);
+          const sh = Math.max(1e-6, c.h * c.natH);
+          const sc = Math.min(S / sw, S / sh);
+          const dw = sw * sc, dh = sh * sc;
+          const ox = (S - dw) / 2, oy = (S - dh) / 2;
+          clip.style.left = ox + "px";
+          clip.style.top = oy + "px";
+          clip.style.width = dw + "px";
+          clip.style.height = dh + "px";
+          clip.style.right = "auto";
+          clip.style.bottom = "auto";
+          mediaEl.style.left = (-c.x * c.natW * sc) + "px";
+          mediaEl.style.top = (-c.y * c.natH * sc) + "px";
+          mediaEl.style.width = (c.natW * sc) + "px";
+          mediaEl.style.height = (c.natH * sc) + "px";
+        } else {
+          const maxW = stage.clientWidth || 420;
+          const maxH = 240;
+          const s = Math.min(maxW / c.natW, maxH / c.natH);
+          frame.style.width = Math.max(1, Math.round(c.natW * s)) + "px";
+          frame.style.height = Math.max(1, Math.round(c.natH * s)) + "px";
+          clip.style.left = "0";
+          clip.style.top = "0";
+          clip.style.width = "100%";
+          clip.style.height = "100%";
+          clip.style.right = "";
+          clip.style.bottom = "";
+          mediaEl.style.left = "0";
+          mediaEl.style.top = "0";
+          mediaEl.style.width = "100%";
+          mediaEl.style.height = "100%";
+        }
+      };
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(applyMediaLayout).observe(stage);
 
       const initSquare = () => {
         if (!c.natW || !c.natH) return;
@@ -491,6 +575,7 @@
         c.h = side / c.natH;
         c.x = (1 - c.w) / 2;
         c.y = (1 - c.h) / 2;
+        zoomRange.value = "1";
       };
 
       const snapToSquare = () => {
@@ -506,11 +591,16 @@
 
       const render = () => {
         const show = c.enabled && c.natW > 0 && c.natH > 0;
-        cropOverlay.style.display = show ? "" : "none";
+        const zoomed = show && c.zoomedPreview;
+        applyMediaLayout();
+        cropOverlay.style.display = show && !zoomed ? "" : "none";
         subCtrl.style.display = show ? "inline-flex" : "none";
+        zoomRow.style.display = show ? "flex" : "none";
         dimPill.style.display = show ? "" : "none";
         hintEl.style.display = show ? "" : "none";
+        hintEl.textContent = zoomed ? L.cropHintZoom : L.cropHint;
         toggleBtn.classList.toggle("on", show);
+        zoomPrevBtn.classList.toggle("on", zoomed);
         sqBtn.classList.toggle("on", c.lockSquare);
         freeBtn.classList.toggle("on", !c.lockSquare);
         box.classList.toggle("free", !c.lockSquare);
@@ -522,21 +612,22 @@
           const pw = Math.max(1, Math.round(c.w * c.natW));
           const ph = Math.max(1, Math.round(c.h * c.natH));
           dimPill.textContent = `${pw}×${ph} px`;
+          const z = currentZoom();
+          if (root.activeElement !== zoomRange) zoomRange.value = z.toFixed(2);
+          zoomVal.textContent = z.toFixed(1) + "×";
         }
       };
 
       const refresh = () => {
         const dis = G.busy || !c.natW || !c.natH;
-        toggleBtn.disabled = sqBtn.disabled = freeBtn.disabled = resetBtn.disabled = dis;
+        toggleBtn.disabled = sqBtn.disabled = freeBtn.disabled = resetBtn.disabled = zoomRange.disabled = zoomPrevBtn.disabled = dis;
       };
 
       toggleBtn.addEventListener("click", () => {
         if (G.busy || !c.natW || !c.natH) return;
         c.enabled = !c.enabled;
-        if (c.enabled) {
-          sizeFrame();
-          initSquare();
-        }
+        if (c.enabled) initSquare();
+        else c.zoomedPreview = false;
         render();
         emit();
       });
@@ -559,10 +650,47 @@
         render();
         emit();
       });
+      zoomRange.addEventListener("input", () => {
+        if (G.busy || !c.enabled || !c.natW || !c.natH) return;
+        applyZoom(zoomRange.value);
+        render();
+        emit();
+      });
+      zoomPrevBtn.addEventListener("click", () => {
+        if (G.busy || !c.enabled || !c.natW || !c.natH) return;
+        c.zoomedPreview = !c.zoomedPreview;
+        render();
+      });
 
+      // Pan directly when in zoomed preview mode.
+      let pan = null;
+      frame.addEventListener("pointerdown", (ev) => {
+        if (!c.enabled || !c.zoomedPreview || G.busy) return;
+        const S = previewSide();
+        const sw = Math.max(1e-6, c.w * c.natW);
+        const sh = Math.max(1e-6, c.h * c.natH);
+        const sc = Math.min(S / sw, S / sh);
+        ev.preventDefault();
+        pan = { sx: ev.clientX, sy: ev.clientY, x0: c.x, y0: c.y, mediaW: c.natW * sc, mediaH: c.natH * sc };
+        frame.classList.add("dragging");
+        frame.setPointerCapture(ev.pointerId);
+      });
+      frame.addEventListener("pointermove", (ev) => {
+        if (!pan) return;
+        const dx = ev.clientX - pan.sx, dy = ev.clientY - pan.sy;
+        c.x = clamp(pan.x0 - dx / pan.mediaW, 0, Math.max(0, 1 - c.w));
+        c.y = clamp(pan.y0 - dy / pan.mediaH, 0, Math.max(0, 1 - c.h));
+        render();
+        emit();
+      });
+      const endPan = () => { if (!pan) return; pan = null; frame.classList.remove("dragging"); };
+      frame.addEventListener("pointerup", endPan);
+      frame.addEventListener("pointercancel", endPan);
+
+      // Drag/resize crop box in normal full-frame mode.
       let drag = null;
       cropOverlay.addEventListener("pointerdown", (ev) => {
-        if (!c.enabled || G.busy) return;
+        if (!c.enabled || c.zoomedPreview || G.busy) return;
         const target = ev.target;
         const dir = target && target.dataset && target.dataset.dir;
         const action = dir || (target === box || box.contains(target) ? "move" : null);
@@ -582,7 +710,7 @@
         if (!drag) return;
         const { action, rect, sx, sy, rx: x0, ry: y0, rw: w0, rh: h0 } = drag;
         const W = rect.width, H = rect.height;
-        const minPx = Math.max(16, Math.min(36, W * 0.15, H * 0.15));
+        const minPx = Math.max(14, Math.min(W, H) / MAX_ZOOM);
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         let rx = x0, ry = y0, rw = w0, rh = h0;
         if (action === "move") {
@@ -639,14 +767,15 @@
           c.natW = w || 0; c.natH = h || 0;
           c.enabled = false;
           c.lockSquare = true;
+          c.zoomedPreview = false;
           initSquare();
-          sizeFrame();
-          requestAnimationFrame(sizeFrame);
           render();
+          requestAnimationFrame(applyMediaLayout);
           refresh();
         },
         reset() {
-          c.enabled = false; c.natW = 0; c.natH = 0;
+          c.enabled = false; c.zoomedPreview = false; c.natW = 0; c.natH = 0;
+          frame.classList.remove("zoomed", "dragging");
           frame.style.width = ""; frame.style.height = "";
           render();
           refresh();
