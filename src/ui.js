@@ -24,6 +24,8 @@
       animNote: "صورة متحركة: سنستخدم أول إطار فقط. لتتحرك استخدم تبويب GIF.",
       staticImage: "هذه صورة ثابتة. استخدم تبويب «صورة».",
       shape: "شكل الملصق", fit: "كامل مع حواف شفافة", crop: "قص لملء المربع",
+      cropToggle: "قص يدوي", cropSquare: "مربع 1:1", cropFree: "حر", cropReset: "توسيط",
+      cropHint: "اسحب المربع لتحريكه أو اسحب الزوايا لتغيير الحجم.", cropActiveNote: "يُستخدم القص اليدوي من المعاينة أعلاه.",
       quality: "الجودة", qualityHint: "تُختار تلقائياً. لاختيارها بنفسك اعرض الخيارات واختر مربعاً (الأرقام بالكيلوبايت).",
       showOptions: "اعرض الخيارات", staleGrid: "تغيّر شيء: سنختار الجودة تلقائياً.", recommended: "★ = المقترح",
       notAvailable: "غير متاح", overLimit: "أكبر من 1MB", lowerQuality: " بجودة أقل",
@@ -55,6 +57,8 @@
       animNote: "Animated image: only the first frame is used here. Use the GIF tab to keep it moving.",
       staticImage: "This is a still image. Use the Image tab.",
       shape: "Sticker shape", fit: "Whole, transparent edges", crop: "Crop to fill",
+      cropToggle: "Crop area", cropSquare: "1:1 square", cropFree: "Free", cropReset: "Reset",
+      cropHint: "Drag the box to move or the corners to resize.", cropActiveNote: "Using manual crop from the preview above.",
       quality: "Quality", qualityHint: "Picked automatically. To choose it yourself, show the options and pick a cell (sizes in KB).",
       showOptions: "Show options", staleGrid: "Something changed: quality will be picked automatically.", recommended: "★ = recommended",
       notAvailable: "Not available", overLimit: "Over 1MB", lowerQuality: " at lower quality",
@@ -72,6 +76,39 @@
       log: "Log", save: "Save", saveTitle: "Save the log to send it if something goes wrong",
       error: "Error: ", aborted: "Cancelled",
     },
+    pt: {
+      dir: "ltr", title: "Figurinhas com Áudio", close: "Fechar", sec: "s", min: "min",
+      tabVideo: "Vídeo", tabImage: "Imagem", tabGif: "GIF",
+      stepVideo: "Escolha um vídeo", stepImage: "Escolha uma imagem", stepSound: "Escolha um áudio", stepAnim: "Escolha uma animação", stepFinal: "Criar e enviar",
+      pickVideo: "Escolher vídeo", pickVideoHint: "ou arraste e solte aqui",
+      pickImage: "Escolher imagem", pickImageHint: "ou arraste e solte aqui",
+      pickSound: "Escolher arquivo de áudio", pickSoundHint: "MP3, M4A, WAV… ou um vídeo",
+      pickGif: "Escolher GIF ou vídeo", pickGifHint: "O som original do vídeo não será usado",
+      change: "Trocar", reading: "Lendo…", silent: " · parece sem som",
+      play: "Reproduzir", stop: "Parar", from: "De", to: "até", startTitle: "Início", endTitle: "Fim",
+      videoHint: "Arraste as extremidades para escolher o trecho. 10 segundos ou menos funciona melhor.",
+      animNote: "Imagem animada: apenas o primeiro quadro será usado aqui. Use a aba GIF para manter a animação.",
+      staticImage: "Esta é uma imagem estática. Use a aba «Imagem».",
+      shape: "Formato da figurinha", fit: "Inteiro, bordas transparentes", crop: "Cortar para preencher",
+      cropToggle: "Recortar", cropSquare: "Quadrado 1:1", cropFree: "Livre", cropReset: "Centralizar",
+      cropHint: "Arraste o quadrado para mover ou os cantos para redimensionar.", cropActiveNote: "Usando o recorte manual da prévia acima.",
+      quality: "Qualidade", qualityHint: "Escolhida automaticamente. Para escolher manualmente, exiba as opções e clique em uma célula (tamanho em KB).",
+      showOptions: "Exibir opções", staleGrid: "Algo mudou: a qualidade será escolhida automaticamente.", recommended: "★ = recomendado",
+      notAvailable: "Indisponível", overLimit: "Acima de 1 MB", lowerQuality: " com qualidade menor",
+      chosen: (side, fps, size) => `Escolhido: ${side} px · ${fps} fps · ≈ ${size}`, noneFits: "Nada cabe em 1 MB: escolha um trecho menor.",
+      syncLabel: "Atraso da imagem (ms, deixe em 0)", stillLabel: "Enviar como imagem estática (experimental)",
+      packPh: "ex.: Minhas figurinhas", authorPh: "Seu nome", pack: "Nome do pacote", author: "Autor", whenSending: "Ao enviar", more: "Mais opções",
+      create: "Criar figurinha", created: "Figurinha criada", recreate: "Criar novamente", cancel: "Cancelar",
+      previewAlt: "Prévia da figurinha", previewTitle: "Clique para tocar com som",
+      destOpen: "Enviar para a conversa aberta", destOpenFwd: "Conversa aberta e depois encaminhar", destSelf: "Salvar na minha conversa e encaminhar",
+      send: "Enviar", download: "Baixar arquivos", staleResult: "Você mudou algo após criar. Crie a figurinha novamente.",
+      ready: "Figurinha pronta", sent: "Enviada", sentFwd: "Pronto. Escolha as conversas na janela de encaminhar.",
+      fitIndep: "Cada um mantém sua duração", fitRepeat: "Repetir a animação até o som terminar", fitFreeze: "Congelar último quadro até o som terminar",
+      diffLen: "Durações diferentes:", playTogether: "Testar juntos",
+      lenSame: (a) => `Duração: ${a}`, lenDiff: (v, a) => `Animação ${v} · som ${a}`,
+      log: "Log", save: "Salvar", saveTitle: "Salvar o log para diagnóstico em caso de erro",
+      error: "Erro: ", aborted: "Cancelado",
+    },
   };
   // Language: the one the user picked last, otherwise the browser's language.
   const LANG_KEY = "waas-lang";
@@ -79,47 +116,51 @@
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(LANG_KEY)); } catch (e) { /* no storage */ }
     if (STR[saved]) return saved;
-    return /^ar\b/i.test(navigator.language || "") ? "ar" : "en";
+    const nav = navigator.language || "";
+    if (/^ar\b/i.test(nav)) return "ar";
+    if (/^pt\b/i.test(nav)) return "pt";
+    return "en";
   };
   let LANG = pickLang();
   let L = STR[LANG];
 
-  // Engine messages (written in Spanish) -> [Arabic, English].
+  // Engine messages (written in Spanish) -> [Arabic, English, Portuguese].
   const TR = [
-    [/^Leyendo cuadros del GIF (\d+)\/(\d+)/, "قراءة الـGIF… $1 من $2", "Reading GIF… $1 of $2"],
-    [/^Leyendo cuadros (\d+)\/(\d+)/, "قراءة الفيديو… $1 من $2", "Reading video… $1 of $2"],
-    [/^Codificando \((\d+) px, (\d+) fps, calidad (\d+)\) (\d+)\/(\d+)/, "صنع الملصق… $4 من $5", "Making sticker… $4 of $5"],
-    [/^Leyendo la imagen/, "قراءة الصورة…", "Reading image…"],
-    [/^Calculando opciones/, "اختيار أفضل جودة…", "Picking the best quality…"],
-    [/^Opciones listas/, "جاهز", "Ready"],
-    [/^Extrayendo audio|^Codificando audio/, "تجهيز الصوت…", "Preparing sound…"],
-    [/^Listo$/, "جاهز", "Ready"],
-    [/^Buscando chat/, "البحث عن المحادثة…", "Finding the chat…"],
-    [/^Subiendo audio/, "رفع الصوت…", "Uploading sound…"],
-    [/^Enviando sticker/, "إرسال الملصق…", "Sending sticker…"],
-    [/^Esperando confirmación/, "انتظار واتساب…", "Waiting for WhatsApp…"],
-    [/^Abriendo Reenviar/, "فتح إعادة التوجيه…", "Opening forward…"],
-    [/Abre primero un chat/, "افتح محادثة في واتساب أولاً.", "Open a chat in WhatsApp first."],
-    [/No se encontró tu chat propio/, "لم نجد محادثتك الشخصية.", "Couldn't find your own chat."],
-    [/No cabe en 1 MB|Ninguna combinación cabe/, "الملصق كبير جداً. اختر جزءاً أقصر.", "The sticker is too big. Choose a shorter part."],
-    [/el audio no cabe|El audio pesa/, "الصوت طويل جداً. اختر جزءاً أقصر.", "The sound is too long. Choose a shorter part."],
-    [/El navegador no pudo leer el video/, "لم نستطع قراءة الفيديو. جرّب ملف MP4.", "Couldn't read the video. Try an MP4 file."],
-    [/no tiene imagen/, "هذا الملف بلا صورة.", "This file has no picture."],
-    [/No se pudo leer el audio/, "لم نستطع قراءة الصوت.", "Couldn't read the sound."],
-    [/El audio dura/, "بداية الصوت بعد نهاية الملف.", "The sound starts after the file ends."],
-    [/no pudo leer la imagen|no puede leer imágenes/, "لم نستطع قراءة الصورة. جرّب PNG أو JPG.", "Couldn't read the image. Try PNG or JPG."],
-    [/ImageDecoder|WebCodecs|generar WebP|codificar Opus|requestVideoFrameCallback/, "متصفحك لا يدعم هذا. حدّث Chrome أو Edge أو Firefox.", "Your browser can't do this. Update Chrome, Edge or Firefox."],
-    [/Tiempo agotado|se detuvo|no entregó cuadros/, "انتهت المهلة. حاول مرة أخرى.", "Timed out. Try again."],
-    [/duración del audio cambió|Primero calcula/, "تغيّر شيء. اضغط «اصنع الملصق» مرة أخرى.", "Something changed. Press Create sticker again."],
-    [/WhatsApp no (pudo|considera)|estado de error/, "واتساب رفض الإرسال. حاول بعد قليل.", "WhatsApp refused to send. Try again shortly."],
-    [/propio número|Módulo .* no disponible|cargando el módulo/, "أعد تحميل صفحة واتساب ثم حاول.", "Reload the WhatsApp page and try again."],
+    [/^Leyendo cuadros del GIF (\d+)\/(\d+)/, "قراءة الـGIF… $1 من $2", "Reading GIF… $1 of $2", "Lendo GIF… $1 de $2"],
+    [/^Leyendo cuadros (\d+)\/(\d+)/, "قراءة الفيديو… $1 من $2", "Reading video… $1 of $2", "Lendo vídeo… $1 de $2"],
+    [/^Codificando \((\d+) px, (\d+) fps, calidad (\d+)\) (\d+)\/(\d+)/, "صنع الملصق… $4 من $5", "Making sticker… $4 of $5", "Gerando figurinha… $4 de $5"],
+    [/^Leyendo la imagen/, "قراءة الصورة…", "Reading image…", "Lendo imagem…"],
+    [/^Calculando opciones/, "اختيار أفضل جودة…", "Picking the best quality…", "Calculando melhor qualidade…"],
+    [/^Opciones listas/, "جاهز", "Ready", "Pronto"],
+    [/^Extrayendo audio|^Codificando audio/, "تجهيز الصوت…", "Preparing sound…", "Preparando áudio…"],
+    [/^Listo$/, "جاهز", "Ready", "Pronto"],
+    [/^Buscando chat/, "البحث عن المحادثة…", "Finding the chat…", "Buscando conversa…"],
+    [/^Subiendo audio/, "رفع الصوت…", "Uploading sound…", "Enviando áudio…"],
+    [/^Enviando sticker/, "إرسال الملصق…", "Sending sticker…", "Enviando figurinha…"],
+    [/^Esperando confirmación/, "انتظار واتساب…", "Waiting for WhatsApp…", "Aguardando WhatsApp…"],
+    [/^Abriendo Reenviar/, "فتح إعادة التوجيه…", "Opening forward…", "Abrindo encaminhar…"],
+    [/Abre primero un chat/, "افتح محادثة في واتساب أولاً.", "Open a chat in WhatsApp first.", "Abra uma conversa no WhatsApp primeiro."],
+    [/No se encontró tu chat propio/, "لم نجد محادثتك الشخصية.", "Couldn't find your own chat.", "Não foi possível encontrar sua própria conversa."],
+    [/No cabe en 1 MB|Ninguna combinación cabe/, "الملصق كبير جداً. اختر جزءاً أقصر.", "The sticker is too big. Choose a shorter part.", "A figurinha ficou grande demais. Escolha um trecho menor."],
+    [/el audio no cabe|El audio pesa/, "الصوت طويل جداً. اختر جزءاً أقصر.", "The sound is too long. Choose a shorter part.", "O áudio é longo demais. Escolha um trecho menor."],
+    [/El navegador no pudo leer el video/, "لم نستطع قراءة الفيديو. جرّب ملف MP4.", "Couldn't read the video. Try an MP4 file.", "Não foi possível ler o vídeo. Tente um arquivo MP4."],
+    [/no tiene imagen/, "هذا الملف بلا صورة.", "This file has no picture.", "Este arquivo não tem imagem."],
+    [/No se pudo leer el audio/, "لم نستطع قراءة الصوت.", "Couldn't read the sound.", "Não foi possível ler o áudio."],
+    [/El audio dura/, "بداية الصوت بعد نهاية الملف.", "The sound starts after the file ends.", "O início do áudio está depois do fim do arquivo."],
+    [/no pudo leer la imagen|no puede leer imágenes/, "لم نستطع قراءة الصورة. جرّب PNG أو JPG.", "Couldn't read the image. Try PNG or JPG.", "Não foi possível ler a imagem. Tente PNG ou JPG."],
+    [/ImageDecoder|WebCodecs|generar WebP|codificar Opus|requestVideoFrameCallback/, "متصفحك لا يدعم هذا. حدّث Chrome أو Edge أو Firefox.", "Your browser can't do this. Update Chrome, Edge or Firefox.", "Seu navegador não suporta este recurso. Atualize o Chrome, Edge ou Firefox."],
+    [/Tiempo agotado|se detuvo|no entregó cuadros/, "انتهت المهلة. حاول مرة أخرى.", "Timed out. Try again.", "Tempo esgotado. Tente novamente."],
+    [/duración del audio cambió|Primero calcula/, "تغيّر شيء. اضغط «اصنع الملصق» مرة أخرى.", "Something changed. Press Create sticker again.", "Algo mudou. Clique em Criar figurinha novamente."],
+    [/WhatsApp no (pudo|considera)|estado de error/, "واتساب رفض الإرسال. حاول بعد قليل.", "WhatsApp refused to send. Try again shortly.", "O WhatsApp recusou o envio. Tente novamente em breve."],
+    [/propio número|Módulo .* no disponible|cargando el módulo/, "أعد تحميل صفحة واتساب ثم حاول.", "Reload the WhatsApp page and try again.", "Recarregue a página do WhatsApp e tente novamente."],
   ];
   const tr = (msg) => {
     const own = LANG === "ar" ? /[؀-ۿ]/ : null;
     const s = String(msg || "");
+    const col = LANG === "ar" ? 1 : LANG === "pt" ? 3 : 2;
     for (const row of TR) {
       const m = s.match(row[0]);
-      if (m) return row[LANG === "ar" ? 1 : 2].replace(/\$(\d)/g, (_, i) => m[+i] || "");
+      if (m) return row[col].replace(/\$(\d)/g, (_, i) => m[+i] || "");
     }
     if (s.startsWith("@")) return s.slice(1); // our own already-translated text
     return own && own.test(s) ? s : L.error + s;
@@ -148,6 +189,7 @@
     alert: [["circle", { cx: 12, cy: 12, r: 10 }], ["path", { d: "M12 8v4M12 16h.01" }]],
     file: [["path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8" }]],
     chevron: [["path", { d: "m15 18-6-6 6-6" }]],
+    crop: [["path", { d: "M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" }]],
   };
   const SVGNS = "http://www.w3.org/2000/svg";
   function icon(name, size = 18) {
@@ -179,7 +221,7 @@
   .close { margin-inline-start: auto; width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--card); color: var(--muted); display: grid; place-items: center; }
   .close:hover { color: var(--fg); }
   .langsw { margin-inline-start: auto; display: inline-flex; background: var(--card); border-radius: 17px; padding: 3px; gap: 2px; }
-  .langsw button { border: none; background: transparent; color: var(--muted); height: 28px; min-width: 40px; padding: 0 10px; border-radius: 14px; font-size: 12.5px; font-weight: 700; }
+  .langsw button { border: none; background: transparent; color: var(--muted); height: 28px; min-width: 34px; padding: 0 8px; border-radius: 14px; font-size: 12px; font-weight: 700; }
   .langsw button.on { background: var(--bg); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: default; }
   .langsw button:not(.on):hover { color: var(--fg); }
   .langsw + .close { margin-inline-start: 0; }
@@ -203,6 +245,7 @@
   .big { width: 100%; padding: 12px; font-size: 15px; }
   .sec { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-size: 12.5px; }
   .sec:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+  .sec.on { border-color: var(--accent); color: var(--accent); background: var(--soft); font-weight: 700; }
   .link { border: none; background: none; color: var(--muted); font-size: 12.5px; padding: 4px; display: inline-flex; align-items: center; gap: 5px; }
   .link:hover { color: var(--accent); }
   input[type=text] { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
@@ -223,6 +266,41 @@
   video { display: block; width: 100%; max-height: 220px; background: #000; border-radius: 12px; margin-top: 10px; }
   .thumb { display: block; width: 140px; height: 140px; object-fit: contain; border-radius: 12px; margin: 10px auto 0;
            background: repeating-conic-gradient(#d0d0d0 0 25%, #f2f2f2 0 50%) 50% / 16px 16px; }
+  .cropstage { display: flex; justify-content: center; align-items: center; background: #0b141a; border-radius: 12px; margin-top: 10px; overflow: hidden; min-height: 80px; }
+  .cropstage.imgbg { background: repeating-conic-gradient(#d0d0d0 0 25%, #f2f2f2 0 50%) 50% / 16px 16px; }
+  .panel.dark .cropstage.imgbg { background: repeating-conic-gradient(#24323b 0 25%, #1b262d 0 50%) 50% / 16px 16px; }
+  .cropframe { position: relative; line-height: 0; user-select: none; overflow: hidden; flex: none; }
+  .cropframe video, .cropframe img { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; background: transparent; object-fit: fill; max-height: none; pointer-events: none; }
+  .cropoverlay { direction: ltr; position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; }
+  .cropbox { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0,0,0,.58), inset 0 0 0 1px rgba(255,255,255,.55); cursor: move; touch-action: none; }
+  .cropbox .cg { position: absolute; background: rgba(255,255,255,.28); pointer-events: none; }
+  .cropbox .cg.v1 { left: 33.333%; top: 0; bottom: 0; width: 1px; }
+  .cropbox .cg.v2 { left: 66.666%; top: 0; bottom: 0; width: 1px; }
+  .cropbox .cg.h1 { top: 33.333%; left: 0; right: 0; height: 1px; }
+  .cropbox .cg.h2 { top: 66.666%; left: 0; right: 0; height: 1px; }
+  .cropbox .ch { position: absolute; width: 22px; height: 22px; z-index: 2; touch-action: none; }
+  .cropbox .ch::after { content: ""; position: absolute; width: 10px; height: 10px; background: #fff; border: 2px solid var(--accent); border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+  .cropbox .ch.nw { left: -2px; top: -2px; cursor: nwse-resize; }
+  .cropbox .ch.nw::after { left: 2px; top: 2px; }
+  .cropbox .ch.ne { right: -2px; top: -2px; cursor: nesw-resize; }
+  .cropbox .ch.ne::after { right: 2px; top: 2px; }
+  .cropbox .ch.sw { left: -2px; bottom: -2px; cursor: nesw-resize; }
+  .cropbox .ch.sw::after { left: 2px; bottom: 2px; }
+  .cropbox .ch.se { right: -2px; bottom: -2px; cursor: nwse-resize; }
+  .cropbox .ch.se::after { right: 2px; bottom: 2px; }
+  .cropbox .ch.edge { display: none; }
+  .cropbox.free .ch.edge { display: block; }
+  .cropbox .ch.n { left: 50%; top: -2px; margin-left: -11px; cursor: ns-resize; }
+  .cropbox .ch.n::after { width: 16px; height: 5px; left: 3px; top: 2px; }
+  .cropbox .ch.s { left: 50%; bottom: -2px; margin-left: -11px; cursor: ns-resize; }
+  .cropbox .ch.s::after { width: 16px; height: 5px; left: 3px; bottom: 2px; }
+  .cropbox .ch.w { left: -2px; top: 50%; margin-top: -11px; cursor: ew-resize; }
+  .cropbox .ch.w::after { width: 5px; height: 16px; left: 2px; top: 3px; }
+  .cropbox .ch.e { right: -2px; top: 50%; margin-top: -11px; cursor: ew-resize; }
+  .cropbox .ch.e::after { width: 5px; height: 16px; right: 2px; top: 3px; }
+  .croprow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+  .croprow .seg button { padding: 4px 9px; font-size: 12px; }
+  .crophint { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .track { direction: ltr; position: relative; height: 36px; margin: 14px 8px 4px; background: var(--line); border-radius: 8px; cursor: pointer; touch-action: none; user-select: none; }
   .track.audio { height: 48px; }
   .track canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -357,8 +435,8 @@
     const root = host.attachShadow({ mode: "open" });
     attachStyles(root);
 
-    const G = { busy: false, forms: [], refreshTabs: () => {} };
-    const setBusy = (b) => { G.busy = b; G.forms.forEach((f) => f.refresh()); G.refreshTabs(); };
+    const G = { busy: false, forms: [], croppers: [], refreshTabs: () => {} };
+    const setBusy = (b) => { G.busy = b; G.forms.forEach((f) => f.refresh()); G.croppers.forEach((c) => c.refresh()); G.refreshTabs(); };
     const run = async (name, fn) => {
       const ac = new AbortController();
       G.abort = ac;
@@ -366,10 +444,230 @@
       try { return await WAAS.run(name, () => fn(ac.signal)); } finally { G.abort = null; setBusy(false); }
     };
 
+    // ============================================================ interactive crop overlay
+    function makeCropper(mediaEl, { isImage = false } = {}) {
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const c = { enabled: false, lockSquare: true, natW: 0, natH: 0, x: 0, y: 0, w: 1, h: 1 };
+      const listeners = new Set();
+      const emit = () => listeners.forEach((fn) => fn());
+
+      const handles = [
+        ["nw", false], ["ne", false], ["sw", false], ["se", false],
+        ["n", true], ["s", true], ["w", true], ["e", true],
+      ].map(([dir, isEdge]) => h("div", { class: "ch " + dir + (isEdge ? " edge" : ""), "data-dir": dir }));
+      const box = h("div", { class: "cropbox" },
+        h("div", { class: "cg v1" }), h("div", { class: "cg v2" }),
+        h("div", { class: "cg h1" }), h("div", { class: "cg h2" }),
+        ...handles);
+      const cropOverlay = h("div", { class: "cropoverlay", style: "display:none" }, box);
+      const frame = h("div", { class: "cropframe" }, mediaEl, cropOverlay);
+      const stage = h("div", { class: "cropstage" + (isImage ? " imgbg" : "") }, frame);
+
+      const toggleBtn = btn("sec", "crop", L.cropToggle);
+      const sqBtn = h("button", { textContent: L.cropSquare, class: "on" });
+      const freeBtn = h("button", { textContent: L.cropFree });
+      const resetBtn = h("button", { class: "link", textContent: L.cropReset });
+      const dimPill = h("span", { class: "pill", style: "display:none" });
+      const subCtrl = h("span", { style: "display:none;align-items:center;gap:6px;flex-wrap:wrap" },
+        h("span", { class: "seg" }, sqBtn, freeBtn), resetBtn);
+      const cropRow = h("div", { class: "croprow" }, toggleBtn, subCtrl, dimPill);
+      const hintEl = h("div", { class: "crophint", style: "display:none" }, L.cropHint);
+      const el = h("div", null, stage, cropRow, hintEl);
+
+      const sizeFrame = () => {
+        if (!c.natW || !c.natH) return;
+        const maxW = stage.clientWidth || 420;
+        const maxH = 240;
+        const s = Math.min(maxW / c.natW, maxH / c.natH);
+        frame.style.width = Math.max(1, Math.round(c.natW * s)) + "px";
+        frame.style.height = Math.max(1, Math.round(c.natH * s)) + "px";
+      };
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(sizeFrame).observe(stage);
+
+      const initSquare = () => {
+        if (!c.natW || !c.natH) return;
+        const side = Math.min(c.natW, c.natH);
+        c.w = side / c.natW;
+        c.h = side / c.natH;
+        c.x = (1 - c.w) / 2;
+        c.y = (1 - c.h) / 2;
+      };
+
+      const snapToSquare = () => {
+        if (!c.natW || !c.natH) return;
+        const sw = c.w * c.natW, sh = c.h * c.natH;
+        const cx = (c.x + c.w / 2) * c.natW, cy = (c.y + c.h / 2) * c.natH;
+        const side = Math.max(1, Math.min(sw, sh, c.natW, c.natH));
+        const nx = clamp(cx - side / 2, 0, c.natW - side);
+        const ny = clamp(cy - side / 2, 0, c.natH - side);
+        c.x = nx / c.natW; c.y = ny / c.natH;
+        c.w = side / c.natW; c.h = side / c.natH;
+      };
+
+      const render = () => {
+        const show = c.enabled && c.natW > 0 && c.natH > 0;
+        cropOverlay.style.display = show ? "" : "none";
+        subCtrl.style.display = show ? "inline-flex" : "none";
+        dimPill.style.display = show ? "" : "none";
+        hintEl.style.display = show ? "" : "none";
+        toggleBtn.classList.toggle("on", show);
+        sqBtn.classList.toggle("on", c.lockSquare);
+        freeBtn.classList.toggle("on", !c.lockSquare);
+        box.classList.toggle("free", !c.lockSquare);
+        if (show) {
+          box.style.left = (c.x * 100) + "%";
+          box.style.top = (c.y * 100) + "%";
+          box.style.width = (c.w * 100) + "%";
+          box.style.height = (c.h * 100) + "%";
+          const pw = Math.max(1, Math.round(c.w * c.natW));
+          const ph = Math.max(1, Math.round(c.h * c.natH));
+          dimPill.textContent = `${pw}×${ph} px`;
+        }
+      };
+
+      const refresh = () => {
+        const dis = G.busy || !c.natW || !c.natH;
+        toggleBtn.disabled = sqBtn.disabled = freeBtn.disabled = resetBtn.disabled = dis;
+      };
+
+      toggleBtn.addEventListener("click", () => {
+        if (G.busy || !c.natW || !c.natH) return;
+        c.enabled = !c.enabled;
+        if (c.enabled) {
+          sizeFrame();
+          initSquare();
+        }
+        render();
+        emit();
+      });
+      sqBtn.addEventListener("click", () => {
+        if (G.busy || c.lockSquare) return;
+        c.lockSquare = true;
+        snapToSquare();
+        render();
+        emit();
+      });
+      freeBtn.addEventListener("click", () => {
+        if (G.busy || !c.lockSquare) return;
+        c.lockSquare = false;
+        render();
+        emit();
+      });
+      resetBtn.addEventListener("click", () => {
+        if (G.busy || !c.natW || !c.natH) return;
+        initSquare();
+        render();
+        emit();
+      });
+
+      let drag = null;
+      cropOverlay.addEventListener("pointerdown", (ev) => {
+        if (!c.enabled || G.busy) return;
+        const target = ev.target;
+        const dir = target && target.dataset && target.dataset.dir;
+        const action = dir || (target === box || box.contains(target) ? "move" : null);
+        if (!action) return;
+        const rect = frame.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        ev.preventDefault();
+        drag = {
+          action, rect,
+          sx: ev.clientX, sy: ev.clientY,
+          rx: c.x * rect.width, ry: c.y * rect.height,
+          rw: c.w * rect.width, rh: c.h * rect.height,
+        };
+        cropOverlay.setPointerCapture(ev.pointerId);
+      });
+      cropOverlay.addEventListener("pointermove", (ev) => {
+        if (!drag) return;
+        const { action, rect, sx, sy, rx: x0, ry: y0, rw: w0, rh: h0 } = drag;
+        const W = rect.width, H = rect.height;
+        const minPx = Math.max(16, Math.min(36, W * 0.15, H * 0.15));
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        let rx = x0, ry = y0, rw = w0, rh = h0;
+        if (action === "move") {
+          rx = clamp(x0 + dx, 0, W - w0);
+          ry = clamp(y0 + dy, 0, H - h0);
+        } else if (c.lockSquare) {
+          let ax, ay, px, py, maxS, s;
+          if (action === "se") {
+            ax = x0; ay = y0;
+            px = clamp(ev.clientX - rect.left, ax, W); py = clamp(ev.clientY - rect.top, ay, H);
+            maxS = Math.min(W - ax, H - ay);
+            s = clamp(Math.max(px - ax, py - ay), Math.min(minPx, maxS), maxS);
+            rx = ax; ry = ay;
+          } else if (action === "sw") {
+            ax = x0 + w0; ay = y0;
+            px = clamp(ev.clientX - rect.left, 0, ax); py = clamp(ev.clientY - rect.top, ay, H);
+            maxS = Math.min(ax, H - ay);
+            s = clamp(Math.max(ax - px, py - ay), Math.min(minPx, maxS), maxS);
+            rx = ax - s; ry = ay;
+          } else if (action === "ne") {
+            ax = x0; ay = y0 + h0;
+            px = clamp(ev.clientX - rect.left, ax, W); py = clamp(ev.clientY - rect.top, 0, ay);
+            maxS = Math.min(W - ax, ay);
+            s = clamp(Math.max(px - ax, ay - py), Math.min(minPx, maxS), maxS);
+            rx = ax; ry = ay - s;
+          } else { // nw
+            ax = x0 + w0; ay = y0 + h0;
+            px = clamp(ev.clientX - rect.left, 0, ax); py = clamp(ev.clientY - rect.top, 0, ay);
+            maxS = Math.min(ax, ay);
+            s = clamp(Math.max(ax - px, ay - py), Math.min(minPx, maxS), maxS);
+            rx = ax - s; ry = ay - s;
+          }
+          rw = s; rh = s;
+        } else {
+          if (action.includes("w")) { rx = clamp(x0 + dx, 0, x0 + w0 - minPx); rw = x0 + w0 - rx; }
+          if (action.includes("e")) { rw = clamp(w0 + dx, minPx, W - x0); }
+          if (action.includes("n")) { ry = clamp(y0 + dy, 0, y0 + h0 - minPx); rh = y0 + h0 - ry; }
+          if (action.includes("s")) { rh = clamp(h0 + dy, minPx, H - y0); }
+        }
+        c.x = clamp(rx / W, 0, 1);
+        c.y = clamp(ry / H, 0, 1);
+        c.w = clamp(rw / W, 0.01, 1 - c.x);
+        c.h = clamp(rh / H, 0.01, 1 - c.y);
+        render();
+        emit();
+      });
+      const endDrag = () => { drag = null; };
+      cropOverlay.addEventListener("pointerup", endDrag);
+      cropOverlay.addEventListener("pointercancel", endDrag);
+
+      const api = {
+        el,
+        setSize(w, h) {
+          c.natW = w || 0; c.natH = h || 0;
+          c.enabled = false;
+          c.lockSquare = true;
+          initSquare();
+          sizeFrame();
+          requestAnimationFrame(sizeFrame);
+          render();
+          refresh();
+        },
+        reset() {
+          c.enabled = false; c.natW = 0; c.natH = 0;
+          frame.style.width = ""; frame.style.height = "";
+          render();
+          refresh();
+        },
+        refresh,
+        onChange: (fn) => listeners.add(fn),
+        get crop() {
+          if (!c.enabled || !c.natW || !c.natH) return null;
+          return { x: +c.x.toFixed(4), y: +c.y.toFixed(4), w: +c.w.toFixed(4), h: +c.h.toFixed(4) };
+        },
+      };
+      G.croppers.push(api);
+      refresh();
+      return api;
+    }
+
     // ============================================================ trim bar
     function makeTrimmer(kind, hint) {
       const isVideo = kind === "video";
       const media = isVideo ? h("video", { playsInline: true, preload: "auto" }) : h("audio", { preload: "auto" });
+      const cropper = isVideo ? makeCropper(media) : null;
       const wave = isVideo ? null : h("canvas");
       const selBar = h("div", { class: "sel" });
       const hS = h("div", { class: "handle", title: L.startTitle });
@@ -383,8 +681,9 @@
       const t = { start: 0, end: 0, playhead: 0, stopAt: null, dur: 0, offset: 0, url: null, peaks: null, peakMax: 1, muted: false };
       const listeners = new Set();
       const emit = () => listeners.forEach((fn) => fn());
+      if (cropper) cropper.onChange(emit);
       const el = h("div", null,
-        isVideo ? media : null, track,
+        cropper ? cropper.el : null, track,
         h("div", { class: "trimrow" }, playBtn, h("span", null, L.from), startNum, h("span", null, L.to), endNum, lenLbl),
         hint ? h("div", { class: "muted", style: "margin-top:8px" }, hint) : null);
 
@@ -494,18 +793,23 @@
       };
       playBtn.addEventListener("click", () => { if (!media.paused) stop(); else play(t.start, t.end); });
 
-      const load = (file, { duration, offset = 0, peaks = null, peakMax = 1 }) => {
+      const load = (file, { duration, offset = 0, width = 0, height = 0, peaks = null, peakMax = 1 }) => {
         stop();
         if (t.url) URL.revokeObjectURL(t.url);
         t.url = URL.createObjectURL(file);
         Object.assign(t, { dur: duration, offset, start: 0, end: Math.min(duration, DEFAULT_LEN), playhead: 0, peaks, peakMax });
-        media.addEventListener("loadeddata", () => seekTo(0), { once: true });
+        if (cropper && width && height) cropper.setSize(width, height);
+        media.addEventListener("loadeddata", () => {
+          if (cropper && (!width || !height) && media.videoWidth && media.videoHeight) cropper.setSize(media.videoWidth, media.videoHeight);
+          seekTo(0);
+        }, { once: true });
         media.src = t.url;
         changed();
         requestAnimationFrame(drawWave);
       };
       const clear = () => {
         stop();
+        if (cropper) cropper.reset();
         if (t.url) URL.revokeObjectURL(t.url);
         t.url = null;
         media.removeAttribute("src");
@@ -516,13 +820,14 @@
 
       layout();
       return {
-        el, media, load, clear, stop, play,
+        el, media, cropper, load, clear, stop, play,
         onChange: (fn) => listeners.add(fn),
         setMuted: (m) => { t.muted = m; media.muted = m; },
         get loaded() { return t.dur > 0; },
         get start() { return t.start; },
         get end() { return t.end; },
         get len() { return t.end - t.start; },
+        get crop() { return cropper ? cropper.crop : null; },
       };
     }
 
@@ -594,6 +899,7 @@
       const f = { mode: "ajustar", an: null, anKey: null, sel: null };
       const segAjustar = h("button", { textContent: L.fit, class: "on" });
       const segRecortar = h("button", { textContent: L.crop });
+      const cropNote = h("div", { class: "muted", style: "display:none;margin-top:4px" }, L.cropActiveNote);
       const calcBtn = btn("sec", "sliders", L.showOptions);
       const calcInfo = h("span", { class: "muted" });
       const staleLbl = h("div", { class: "stale", style: "display:none" }, L.staleGrid);
@@ -603,7 +909,7 @@
       syncNum.addEventListener("change", () => { store.set("waas-compensacion-ms", +syncNum.value || 0); api.onUpdate(); });
       const stillChk = h("input", { type: "checkbox", onchange: () => api.onUpdate() });
 
-      const adv = [h("div", { class: "sub" }, L.shape), h("span", { class: "seg" }, segAjustar, segRecortar)];
+      const adv = [h("div", { class: "sub" }, L.shape), h("span", { class: "seg" }, segAjustar, segRecortar), cropNote];
       if (grid) adv.push(h("div", { class: "sub" }, L.quality), h("div", { class: "muted" }, L.qualityHint),
         h("div", { class: "row" }, calcBtn, calcInfo), staleLbl, gridHost, selLbl);
       if (sync) adv.push(h("div", { class: "row" }, h("span", { class: "muted" }, L.syncLabel), syncNum));
@@ -615,7 +921,7 @@
         if (!p) return null;
         const v = p.visual;
         const followsAudio = v.kind === "image" || p.fit !== "independiente";
-        return JSON.stringify([v.kind, fileId(v.file), v.start, v.dur, followsAudio ? p.fit : "", followsAudio ? +p.audio.dur.toFixed(3) : "", f.mode]);
+        return JSON.stringify([v.kind, fileId(v.file), v.start, v.dur, followsAudio ? p.fit : "", followsAudio ? +p.audio.dur.toFixed(3) : "", p.crop || f.mode]);
       };
       const fresh = () => !!f.an && f.anKey === key();
       const manual = () => grid && fresh() && !!f.sel;
@@ -676,15 +982,18 @@
         adv,
         onUpdate: () => {},
         refresh() {
-          const has = !!getParams();
+          const p = getParams();
+          const has = !!p;
+          const hasCrop = !!(p && p.crop);
           const stale = !!f.an && !fresh();
           staleLbl.style.display = stale ? "" : "none";
           gridHost.style.opacity = stale ? ".35" : "";
           gridHost.style.pointerEvents = stale ? "none" : "";
           calcBtn.disabled = G.busy || !has;
-          segAjustar.disabled = segRecortar.disabled = G.busy;
-          segAjustar.classList.toggle("on", f.mode === "ajustar");
-          segRecortar.classList.toggle("on", f.mode === "recortar");
+          segAjustar.disabled = segRecortar.disabled = G.busy || hasCrop;
+          segAjustar.classList.toggle("on", !hasCrop && f.mode === "ajustar");
+          segRecortar.classList.toggle("on", !hasCrop && f.mode === "recortar");
+          cropNote.style.display = hasCrop ? "" : "none";
         },
         get ready() { return !!getParams(); },
         reset,
@@ -879,6 +1188,7 @@
         getParams: () => (s.file && trimmer.loaded ? {
           visual: { kind: "video", file: s.file, start: trimmer.start, dur: trimmer.len },
           audio: { file: s.file, start: trimmer.start, dur: trimmer.len }, fit: "repetir",
+          crop: trimmer.crop,
         } : null),
       });
       const trimWrap = h("div", { style: "display:none" }, trimmer.el);
@@ -917,14 +1227,17 @@
     // ============================================================ image + sound
     function imageForm() {
       const picker = makePicker("image", L.pickImage, "image/*", L.pickImageHint);
-      const thumb = h("img", { class: "thumb", alt: "", style: "display:none" });
+      const thumb = h("img", { alt: "" });
+      const cropper = makeCropper(thumb, { isImage: true });
+      const imgWrap = h("div", { style: "display:none" }, cropper.el);
       const animNote = h("div", { class: "note", style: "display:none" }, L.animNote);
       const s = { file: null, url: null };
       const changed = () => form.refresh();
+      cropper.onChange(changed);
       const audio = makeAudioSource(changed);
       const fmt = makeFormat({
         grid: false, sync: false, still: true,
-        getParams: () => (s.file && audio.ready ? { visual: { kind: "image", file: s.file }, audio: audio.params, fit: "repetir" } : null),
+        getParams: () => (s.file && audio.ready ? { visual: { kind: "image", file: s.file }, audio: audio.params, fit: "repetir", crop: cropper.crop } : null),
       });
       picker.onPick(async (f) => {
         form.create.clear();
@@ -935,14 +1248,16 @@
             s.file = f;
             if (s.url) URL.revokeObjectURL(s.url);
             s.url = URL.createObjectURL(f);
-            thumb.src = s.url; thumb.style.display = "";
+            thumb.src = s.url;
+            imgWrap.style.display = "";
+            cropper.setSize(meta.width, meta.height);
             animNote.style.display = meta.animated ? "" : "none";
             picker.set(f, `${meta.width}×${meta.height}`);
             log("info", "ui:imagen-elegida", { nombre: f.name, tipo: f.type, bytes: f.size, ...meta });
           } catch (e) {
             log("error", "ui:imagen-error", e);
             picker.fail(trErr(e));
-            s.file = null; thumb.style.display = "none"; animNote.style.display = "none";
+            s.file = null; cropper.reset(); imgWrap.style.display = "none"; animNote.style.display = "none";
           }
         });
         changed();
@@ -950,7 +1265,7 @@
       const form = makeForm({
         id: "imagen", title: L.tabImage, ic: "image",
         sources: [
-          { title: L.stepImage, body: [picker.el, thumb, animNote], ready: () => !!s.file },
+          { title: L.stepImage, body: [picker.el, imgWrap, animNote], ready: () => !!s.file },
           { title: L.stepSound, body: audio.els, ready: () => audio.ready },
         ],
         fmt, getBase: () => baseName(s.file), stop: () => audio.trimmer.stop(),
@@ -964,9 +1279,12 @@
       const vTrim = makeTrimmer("video");
       vTrim.setMuted(true);
       const vWrap = h("div", { style: "display:none" }, vTrim.el);
-      const gifImg = h("img", { class: "thumb", alt: "GIF", style: "display:none" });
+      const gifImg = h("img", { alt: "GIF" });
+      const gifCrop = makeCropper(gifImg, { isImage: true });
+      const gifWrap = h("div", { style: "display:none" }, gifCrop.el);
       const s = { file: null, kind: null, gif: null, url: null };
       const changed = () => { updateSummary(); form.refresh(); };
+      gifCrop.onChange(changed);
       const audio = makeAudioSource(changed);
 
       const FIT_KEY = "waas-ajuste-duracion-v2";
@@ -1003,7 +1321,8 @@
         getParams: () => {
           if (!s.file || !audio.ready) return null;
           const visual = s.kind === "gif" ? { kind: "gif", file: s.file, start: 0, dur: s.gif.duration } : { kind: "video", file: s.file, start: vTrim.start, dur: vTrim.len };
-          return { visual, audio: audio.params, fit: fitSel.value };
+          const crop = s.kind === "gif" ? gifCrop.crop : vTrim.crop;
+          return { visual, audio: audio.params, fit: fitSel.value, crop };
         },
       });
 
@@ -1020,14 +1339,16 @@
               if (!g.animated) throw new Error("@" + L.staticImage);
               s.file = f; s.kind = "gif"; s.gif = g;
               s.url = URL.createObjectURL(f);
-              gifImg.src = s.url; gifImg.style.display = ""; vWrap.style.display = "none";
+              gifImg.src = s.url; gifWrap.style.display = ""; vWrap.style.display = "none";
+              gifCrop.setSize(g.width, g.height);
               vTrim.clear();
               picker.set(f, fmtT(g.duration));
               log("info", "ui:gif-elegido", { nombre: f.name, tipo: f.type, bytes: f.size, cuadros: g.frames, duracion: g.duration, ancho: g.width, alto: g.height });
             } else {
               const meta = await WAAS.probeVideo(f);
               s.file = f; s.kind = "video"; s.gif = null;
-              vWrap.style.display = ""; gifImg.style.display = "none";
+              vWrap.style.display = ""; gifWrap.style.display = "none";
+              gifCrop.reset();
               vTrim.load(f, meta);
               picker.set(f, fmtT(meta.duration));
               log("info", "ui:video-elegido", { nombre: f.name, tipo: f.type, bytes: f.size, sinSuAudio: true, ...meta });
@@ -1036,7 +1357,7 @@
             log("error", "ui:animacion-error", e);
             picker.fail(trErr(e));
             s.file = null; s.kind = null; s.gif = null;
-            vTrim.clear(); vWrap.style.display = "none"; gifImg.style.display = "none";
+            vTrim.clear(); gifCrop.reset(); vWrap.style.display = "none"; gifWrap.style.display = "none";
           }
         });
         changed();
@@ -1046,7 +1367,7 @@
       const form = makeForm({
         id: "mezcla", title: L.tabGif, ic: "gif",
         sources: [
-          { title: L.stepAnim, body: [picker.el, vWrap, gifImg], ready: () => !!s.file },
+          { title: L.stepAnim, body: [picker.el, vWrap, gifWrap], ready: () => !!s.file },
           { title: L.stepSound, body: audio.els, ready: () => audio.ready },
         ],
         extras: [summary],
@@ -1089,8 +1410,8 @@
     };
     const langOpt = (code, label, title) => h("button", { class: code === LANG ? "on" : "", lang: code, title, textContent: label,
       "aria-pressed": String(code === LANG), onclick: () => setLang(code) });
-    const langSw = h("div", { class: "langsw", role: "group", "aria-label": LANG === "ar" ? "اللغة" : "Language" },
-      langOpt("ar", "ع", "العربية"), langOpt("en", "EN", "English"));
+    const langSw = h("div", { class: "langsw", role: "group", "aria-label": LANG === "ar" ? "اللغة" : LANG === "pt" ? "Idioma" : "Language" },
+      langOpt("pt", "PT", "Português"), langOpt("en", "EN", "English"), langOpt("ar", "ع", "العربية"));
     const panel = h("div", { class: "panel", dir: L.dir, lang: LANG },
       h("header", null, h("div", { class: "logo" }, icon("logo", 26)), h("h2", null, L.title), langSw, closeBtn),
       h("div", { class: "body" }, h("nav", { class: "tabs" }, tabBtns), G.forms.map((f) => f.el)),

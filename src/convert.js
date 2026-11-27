@@ -95,9 +95,19 @@
   const srcW = (s) => s.videoWidth || s.displayWidth || s.width;
   const srcH = (s) => s.videoHeight || s.displayHeight || s.height;
 
-  function drawFrame(ctx, v, mode, side) {
+  function drawFrame(ctx, v, mode, side, crop = null) {
     const vw = srcW(v), vh = srcH(v);
     ctx.clearRect(0, 0, side, side);
+    if (crop && crop.w > 0 && crop.h > 0) {
+      const sx = Math.max(0, Math.min(vw - 1, crop.x * vw));
+      const sy = Math.max(0, Math.min(vh - 1, crop.y * vh));
+      const sw = Math.max(1, Math.min(vw - sx, crop.w * vw));
+      const sh = Math.max(1, Math.min(vh - sy, crop.h * vh));
+      const s = Math.min(side / sw, side / sh);
+      const w = sw * s, h = sh * s;
+      ctx.drawImage(v, sx, sy, sw, sh, (side - w) / 2, (side - h) / 2, w, h);
+      return;
+    }
     const s = mode === "recortar" ? Math.max(side / vw, side / vh) : Math.min(side / vw, side / vh);
     const w = vw * s, h = vh * s;
     ctx.drawImage(v, (side - w) / 2, (side - h) / 2, w, h);
@@ -113,13 +123,13 @@
     }
   }
 
-  function makeSnapper(side, mode) {
+  function makeSnapper(side, mode, crop = null) {
     const canvas = new OffscreenCanvas(side, side);
     const ctx = canvas.getContext("2d");
     const fpCanvas = new OffscreenCanvas(32, 32);
     const fpCtx = fpCanvas.getContext("2d", { willReadFrequently: true });
     return (v) => {
-      drawFrame(ctx, v, mode, side);
+      drawFrame(ctx, v, mode, side, crop);
       fpCtx.clearRect(0, 0, 32, 32);
       fpCtx.drawImage(canvas, 0, 0, 32, 32);
       const fp = fpCtx.getImageData(0, 0, 32, 32).data;
@@ -129,14 +139,14 @@
 
   // Captura reproduciendo el video y tomando cada cuadro mostrado (requestVideoFrameCallback).
   // Es mucho más rápida que saltar cuadro por cuadro en videos largos.
-  function captureByPlayback(v, t0, dur, fps, side, mode, onProgress, signal) {
+  function captureByPlayback(v, t0, dur, fps, side, mode, onProgress, signal, crop = null) {
     return new Promise((resolve, reject) => {
       if (typeof v.requestVideoFrameCallback !== "function") return reject(new Error("sin requestVideoFrameCallback"));
       const n = Math.max(1, Math.round(dur * fps));
       const T = Array.from({ length: n }, (_, k) => t0 + (k + 0.5) / fps);
       const tEnd = t0 + dur;
       const slots = new Array(n);
-      const snap = makeSnapper(side, mode);
+      const snap = makeSnapper(side, mode, crop);
       let next = 0, last = null, pendingFirst = 0, done = false, presented = 0;
       // El elemento se adjunta al documento (casi invisible) para que Chrome componga sus cuadros.
       v.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:0.01;pointer-events:none;z-index:-1";
@@ -184,9 +194,9 @@
   }
 
   // Captura saltando cuadro por cuadro (respaldo, más lenta pero no depende de la reproducción).
-  async function captureBySeeking(v, t0, dur, fps, side, mode, onProgress, signal) {
+  async function captureBySeeking(v, t0, dur, fps, side, mode, onProgress, signal, crop = null) {
     const n = Math.max(1, Math.round(dur * fps));
-    const snap = makeSnapper(side, mode);
+    const snap = makeSnapper(side, mode, crop);
     const maxT = Math.max(0, v.duration - 0.001);
     const slots = [];
     for (let i = 0; i < n; i++) {
@@ -204,7 +214,7 @@
 
   // Por defecto se salta cuadro por cuadro: es más lento pero exacto (cada instante recibe su cuadro).
   // La reproducción queda como respaldo si un salto se atasca.
-  async function captureFrames(file, start, dur, fps, side, mode, onProgress, signal, method = "saltos") {
+  async function captureFrames(file, start, dur, fps, side, mode, onProgress, signal, method = "saltos", crop = null) {
     const t0 = performance.now();
     let v = await loadVideo(file);
     try {
@@ -216,8 +226,8 @@
         metodo = methods[i];
         try {
           res = metodo === "saltos"
-            ? await captureBySeeking(v, offset + start, dur, fps, side, mode, onProgress, signal)
-            : await captureByPlayback(v, offset + start, dur, fps, side, mode, onProgress, signal);
+            ? await captureBySeeking(v, offset + start, dur, fps, side, mode, onProgress, signal, crop)
+            : await captureByPlayback(v, offset + start, dur, fps, side, mode, onProgress, signal, crop);
           break;
         } catch (e) {
           if ((e && e.name === "AbortError") || i === methods.length - 1) throw e;
@@ -295,7 +305,7 @@
   }
 
   // Captura un GIF a fps fijo durante dur segundos (si dur supera al GIF, este se repite).
-  async function captureAnimation(file, dur, fps, side, mode, onProgress, signal) {
+  async function captureAnimation(file, dur, fps, side, mode, onProgress, signal, crop = null) {
     const t0 = performance.now();
     const info = await probeAnimation(file);
     const ends = [];
@@ -311,7 +321,7 @@
       want.push(k);
     }
     const needed = [...new Set(want)].sort((a, b) => a - b);
-    const snap = makeSnapper(side, mode);
+    const snap = makeSnapper(side, mode, crop);
     const byIndex = new Map();
     const dec = await openDecoder(file);
     try {
@@ -343,10 +353,10 @@
     return out;
   }
 
-  async function captureImage(file, side, mode) {
+  async function captureImage(file, side, mode, crop = null) {
     const bmp = await createImageBitmap(file);
     try {
-      const s = makeSnapper(side, mode)(bmp);
+      const s = makeSnapper(side, mode, crop)(bmp);
       return { bmp: await s.bmpPromise, fp: s.fp };
     } finally {
       bmp.close();
@@ -796,7 +806,7 @@
   //   "independiente" cada uno conserva su duración (WhatsApp no exige que coincidan).
   // Si la animación es más larga que el audio, con "repetir"/"congelar" se corta al largo del audio.
   // Una imagen fija siempre dura lo que el audio.
-  async function analyze({ file, start = 0, duration, mode = "ajustar", visual, audio, fit = "repetir", onProgress, signal }) {
+  async function analyze({ file, start = 0, duration, mode = "ajustar", crop = null, visual, audio, fit = "repetir", onProgress, signal }) {
     if (!visual) visual = { kind: "video", file, start, dur: duration };
     if (!audio) audio = { file: visual.file, start: visual.start, dur: visual.dur };
     const prog = onProgress || (() => {});
@@ -804,13 +814,13 @@
     const vDur = visual.kind === "image" ? audio.dur : visual.dur;
     const dur = visual.kind === "image" || fit !== "independiente" ? audio.dur : vDur; // duración del sticker
     const capDur = Math.min(vDur, dur);                                                // lo que se captura
-    const base = { file: visual.file, start: visual.start || 0, visual, audio, fit, dur, vDur, mode };
+    const base = { file: visual.file, start: visual.start || 0, visual, audio, fit, dur, vDur, mode, crop };
 
     if (visual.kind === "image") {
       // Un solo cuadro que dura todo el audio: no hay combinaciones de fps que elegir.
-      log("info", "analizar:parametros", { tipo: "imagen", archivo: visual.file.name, bytes: visual.file.size, duracionAudio: audio.dur, modo: mode });
+      log("info", "analizar:parametros", { tipo: "imagen", archivo: visual.file.name, bytes: visual.file.size, duracionAudio: audio.dur, modo: mode, crop });
       prog("Leyendo la imagen…", 0.3);
-      const f = await captureImage(visual.file, SIDE, mode);
+      const f = await captureImage(visual.file, SIDE, mode, crop);
       const cells = SIDES.map((side) => ({ side, fps: 1, estado: "ok", score: side }));
       const an = { ...base, frames: [f], captureFps: 1, captureSide: SIDE, distinct: { 1: 1 }, cells, auto: cells[0], ms: Math.round(performance.now() - t0) };
       prog("Imagen lista", 1);
@@ -822,12 +832,12 @@
     const captureSide = Math.max(64, Math.min(SIDE, Math.floor(Math.sqrt(CAPTURE_MEM_BYTES / (4 * slots)))));
     log("info", "analizar:parametros", {
       tipo: visual.kind, archivo: visual.file.name, bytes: visual.file.size, inicio: visual.start || 0, duracionImagen: vDur,
-      audioAparte: audio.file !== visual.file, duracionAudio: audio.dur, ajuste: fit, duracionSticker: dur, modo: mode, captureFps, captureSide,
+      audioAparte: audio.file !== visual.file, duracionAudio: audio.dur, ajuste: fit, duracionSticker: dur, modo: mode, crop, captureFps, captureSide,
     });
     const capProg = (t, f) => prog(t, f * 0.8);
     const captured = visual.kind === "gif"
-      ? await captureAnimation(visual.file, capDur, captureFps, captureSide, mode, capProg, signal)
-      : await captureFrames(visual.file, visual.start || 0, capDur, captureFps, captureSide, mode, capProg, signal);
+      ? await captureAnimation(visual.file, capDur, captureFps, captureSide, mode, capProg, signal, crop)
+      : await captureFrames(visual.file, visual.start || 0, capDur, captureFps, captureSide, mode, capProg, signal, "saltos", crop);
     const frames = fitTimeline(captured, capDur, dur, captureFps, fit);
     const sides = SIDES.filter((x) => x <= captureSide);
     const fpsList = FPS_LIST.filter((x) => x <= captureFps);
@@ -963,5 +973,5 @@
   WAAS.create = create;
   WAAS.release = release;
   WAAS.limits = { SIDE, MAX_STICKER_BYTES, MAX_AUDIO_BYTES, SIDES, FPS_LIST };
-  WAAS._internals = { buildOggOpus, buildAnimatedWebp, buildStillWebp, fitTimeline, exifWhatsApp, readChunks, plan, sha256b64, score };
+  WAAS._internals = { buildOggOpus, buildAnimatedWebp, buildStillWebp, fitTimeline, exifWhatsApp, readChunks, plan, sha256b64, score, drawFrame };
 })();

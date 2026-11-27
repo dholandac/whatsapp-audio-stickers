@@ -6,9 +6,12 @@ const T = {
   en: { title: "Audio Stickers: log", intro: "If something goes wrong, download the log and send it to whoever is helping you. Phone numbers are hidden.",
         loading: "Loading…", dl: "Download log (.json)", copy: "Copy", copied: "Copied", errors: "Errors only", all: "Show all",
         clear: "Clear log", confirm: "Clear the whole log?", sum: (n, e, w, s) => `${n} entries · ${e} errors · ${w} warnings · ${s} sessions` },
+  pt: { title: "Figurinhas com Áudio: log", intro: "Se algo der errado, baixe o log para diagnóstico. Números de telefone ficam ocultos.",
+        loading: "Carregando…", dl: "Baixar log (.json)", copy: "Copiar", copied: "Copiado", errors: "Só erros", all: "Mostrar tudo",
+        clear: "Limpar log", confirm: "Limpar todo o log?", sum: (n, e, w, s) => `${n} registros · ${e} erros · ${w} avisos · ${s} sessões` },
 };
 const $ = (id) => document.getElementById(id);
-let lang = (() => { try { const v = localStorage.getItem("waas-lang"); if (T[v]) return v; } catch (e) { /* no storage */ } return /^ar\b/i.test(navigator.language || "") ? "ar" : "en"; })();
+let lang = (() => { try { const v = localStorage.getItem("waas-lang"); if (T[v]) return v; } catch (e) { /* no storage */ } const nav = navigator.language || ""; return /^ar\b/i.test(nav) ? "ar" : /^pt\b/i.test(nav) ? "pt" : "en"; })();
 let S = T[lang];
 let onlyErrors = false;
 let entries = [];
@@ -20,9 +23,9 @@ function applyLang() {
   $("intro").textContent = S.intro;
   $("dl").textContent = S.dl; $("copy").textContent = S.copy; $("clear").textContent = S.clear;
   $("errors").textContent = onlyErrors ? S.all : S.errors;
-  for (const code of ["ar", "en"]) $("lang-" + code).classList.toggle("on", code === lang);
+  for (const code of ["pt", "en", "ar"]) $("lang-" + code).classList.toggle("on", code === lang);
 }
-for (const code of ["ar", "en"]) $("lang-" + code).addEventListener("click", () => {
+for (const code of ["pt", "en", "ar"]) $("lang-" + code).addEventListener("click", () => {
   if (code === lang) return;
   lang = code;
   try { localStorage.setItem("waas-lang", lang); } catch (e) { /* no storage */ }
